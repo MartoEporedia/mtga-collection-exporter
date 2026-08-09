@@ -26,6 +26,8 @@ importabile** (Moxfield / MTGGoldfish / Arena), leggendo direttamente i file loc
 7. [Risoluzione dei problemi](#risoluzione-dei-problemi)
 8. [Domande frequenti](#domande-frequenti)
 9. [Roadmap](#roadmap)
+10. [Contribuire](#contribuire)
+11. [Licenza](#licenza)
 
 ---
 
@@ -292,6 +294,25 @@ Sì: `--lang itIT`.
 - **Integrazione opzionale con le API di `deckassistant`** (opt-in, non ancora implementata):
   inviare/sincronizzare la collezione esportata verso quelle API. La struttura di
   `collection.json` (`meta` + `cards`) è già adatta a essere spedita a un endpoint.
+
+---
+
+## Contribuire
+
+Contributi benvenuti: bug, idee, documentazione o codice. In breve:
+
+1. **Segnala un bug o proponi un'idea** aprendo una
+   [Issue](https://github.com/MartoEporedia/mtga-collection-exporter/issues).
+2. **Vuoi scrivere codice?** Forka il repo, crea un branch (`fix/...` o `feat/...`), fai le tue
+   modifiche e apri una **Pull Request** verso `main`.
+3. **Due regole d'oro:** solo libreria standard di Python (nessuna dipendenza) e accesso in
+   **sola lettura** ai file di gioco.
+
+> 🔒 Quando segnali un problema, **non allegare il tuo `Player.log` completo**: può contenere
+> dati personali. Incolla al massimo una riga `GetPlayerCardsV3` anonimizzata.
+
+I dettagli completi (setup, stile del codice, workflow PR, come testare) sono in
+**[CONTRIBUTING.md](CONTRIBUTING.md)**.
 
 ---
 
