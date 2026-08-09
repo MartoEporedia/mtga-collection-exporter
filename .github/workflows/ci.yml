@@ -45,3 +45,18 @@ jobs:
       # Segnala solo errori veri (sintassi, nomi indefiniti), non lo stile.
       - name: flake8
         run: flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+
+  # Gate unico e stabile da richiedere nella branch protection:
+  # verde solo se tutti i job di test e lint sono passati.
+  ci-success:
+    name: CI Success
+    if: always()
+    needs: [test, lint]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verifica esito dei job
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          echo "Uno o più job sono falliti o sono stati annullati."
+          exit 1
+      - run: echo "Tutti i controlli sono passati."
