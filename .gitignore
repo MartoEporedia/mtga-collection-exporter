@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Output generati dallo script
+collection.csv
+collection.json
+collection_arena.txt
+
+# OS
+.DS_Store
+Thumbs.db
