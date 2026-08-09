@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Domande e discussioni
+    url: https://github.com/MartoEporedia/mtga-collection-exporter/discussions
+    about: Per domande d'uso o idee generali, apri una discussione invece di una issue.

@@ -1,5 +1,9 @@
 # MTGA Collection Exporter
 
+[![CI](https://github.com/MartoEporedia/mtga-collection-exporter/actions/workflows/ci.yml/badge.svg)](https://github.com/MartoEporedia/mtga-collection-exporter/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
+
 Esporta la tua collezione di **Magic: The Gathering Arena** in **CSV**, **JSON** e **testo
 importabile** (Moxfield / MTGGoldfish / Arena), leggendo direttamente i file locali del gioco.
 
@@ -312,7 +316,8 @@ Contributi benvenuti: bug, idee, documentazione o codice. In breve:
 > dati personali. Incolla al massimo una riga `GetPlayerCardsV3` anonimizzata.
 
 I dettagli completi (setup, stile del codice, workflow PR, come testare) sono in
-**[CONTRIBUTING.md](CONTRIBUTING.md)**.
+**[CONTRIBUTING.md](CONTRIBUTING.md)**. Partecipando accetti il
+**[Codice di Condotta](CODE_OF_CONDUCT.md)**.
 
 ---
 

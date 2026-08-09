@@ -1,0 +1,35 @@
+name: "✨ Proposta di funzionalità"
+description: Suggerisci una nuova funzionalità o un miglioramento
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Qual è il caso d'uso?
+      description: Descrivi cosa vorresti ottenere e perché è utile.
+      placeholder: "Vorrei poter esportare in formato ... così da ..."
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Soluzione proposta
+      description: Se hai un'idea di come realizzarla, descrivila qui.
+    validations:
+      required: false
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternative considerate
+      description: Altri approcci che hai valutato o workaround attuali.
+    validations:
+      required: false
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Vincoli del progetto
+      options:
+        - label: La proposta è compatibile con "solo libreria standard di Python" (nessuna dipendenza).
+          required: false
+        - label: La proposta mantiene l'accesso in sola lettura ai file di gioco.
+          required: false

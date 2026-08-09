@@ -115,27 +115,29 @@ docs: chiarisci i percorsi su Windows con Steam
 
 ## Testare le modifiche
 
-Non c'è (ancora) una suite di test automatici. Come minimo, prima di aprire una PR:
+Il progetto ha una suite di test basata su `unittest` (solo libreria standard). Prima di aprire
+una PR:
 
 ```bash
 # 1. Lo script deve compilare senza errori
 python3 -m py_compile mtga_export.py
 
-# 2. Deve funzionare con un log di esempio e il database reale
-printf '[UnityCrossThreadLogger]<== PlayerInventory.GetPlayerCardsV3(1) {"77124": 4}\n' > /tmp/sample.log
-python3 mtga_export.py --log /tmp/sample.log --db "<percorso Raw_CardDatabase>" --out-dir /tmp/out
-
-# 3. Controlla i file generati in /tmp/out
+# 2. Esegui i test automatici
+python3 -m unittest discover -s tests -v
 ```
 
-Se aggiungi una funzionalità, includi nella descrizione della PR un esempio di come l'hai
-verificata. Contributi che introducono **test automatici** sono particolarmente graditi.
+I test in `tests/test_export.py` costruiscono un database SQLite minimo e un `Player.log`
+sintetico, quindi non serve avere Arena installato per eseguirli. La stessa suite gira in
+automatico su ogni push e PR tramite GitHub Actions (vedi `.github/workflows/ci.yml`).
+
+Se aggiungi una funzionalità, **aggiungi anche un test** che la copra e includi nella
+descrizione della PR come l'hai verificata.
 
 ## Codice di condotta
 
-Sii rispettoso e costruttivo. Critichiamo il codice, non le persone. Comportamenti offensivi o
-molesti non sono tollerati. In assenza di un file dedicato, si applicano i principi del
-[Contributor Covenant](https://www.contributor-covenant.org/).
+Partecipando al progetto accetti di rispettare il nostro
+[**Codice di Condotta**](CODE_OF_CONDUCT.md): sii rispettoso e costruttivo, critichiamo il
+codice, non le persone.
 
 ---
 

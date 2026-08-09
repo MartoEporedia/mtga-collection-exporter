@@ -1,0 +1,54 @@
+name: "🐛 Segnalazione bug"
+description: Segnala un malfunzionamento dell'exporter
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Grazie per la segnalazione! Compila i campi qui sotto.
+
+        ⚠️ **Non allegare il tuo `Player.log` completo**: può contenere dati personali.
+        Se serve mostrare il formato, incolla **solo** una riga `PlayerInventory.GetPlayerCardsV3`
+        anonimizzata (sostituisci le quantità con valori fittizi).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Cosa succede
+      description: Descrivi il problema e cosa ti aspettavi invece.
+      placeholder: Ho eseguito lo script e...
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Comando eseguito e output
+      description: Incolla il comando e l'output completo (l'errore verrà formattato automaticamente).
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Sistema operativo
+      placeholder: "macOS 15 / Windows 11 / ..."
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Versione di Python
+      description: "Output di: python3 --version"
+      placeholder: "Python 3.12.2"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Verifiche preliminari
+      options:
+        - label: Ho attivato i "Detailed Logs" in Arena e riavviato il gioco.
+          required: false
+        - label: Ho cercato tra le issue esistenti e non ne ho trovata una simile.
+          required: true
+        - label: Non sto allegando il mio Player.log completo.
+          required: true
