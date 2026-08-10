@@ -7,9 +7,9 @@ body:
       value: |
         Grazie per la segnalazione! Compila i campi qui sotto.
 
-        ⚠️ **Non allegare il tuo `Player.log` completo**: può contenere dati personali.
-        Se serve mostrare il formato, incolla **solo** una riga `PlayerInventory.GetPlayerCardsV3`
-        anonimizzata (sostituisci le quantità con valori fittizi).
+        ⚠️ **Non allegare dati personali**: né il `Player.log` completo né i file `collection.*`
+        o `anchors.json` integrali (contengono la tua collezione). Se serve mostrare un formato,
+        incolla solo poche righe di esempio con id/quantità fittizi.
   - type: textarea
     id: what-happened
     attributes:
@@ -46,9 +46,11 @@ body:
     attributes:
       label: Verifiche preliminari
       options:
-        - label: Ho attivato i "Detailed Logs" in Arena e riavviato il gioco.
+        - label: "Memory scan: Arena era in esecuzione (schermata Decks/Collezione) e ho lanciato con sudo (macOS) o come amministratore (Windows)."
+          required: false
+        - label: "Memory scan: ho usato almeno 3 anchor (rare/mythic) con quantità esatte."
           required: false
         - label: Ho cercato tra le issue esistenti e non ne ho trovata una simile.
           required: true
-        - label: Non sto allegando il mio Player.log completo.
+        - label: Non sto allegando dati personali (Player.log completo o collezione integrale).
           required: true

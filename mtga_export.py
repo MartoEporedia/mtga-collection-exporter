@@ -25,6 +25,8 @@ import re
 import sqlite3
 import sys
 
+import mtga_memory
+
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
 
 
@@ -396,7 +398,164 @@ def parse_args(argv):
         default="csv,json,arena",
         help="Formati separati da virgola: csv,json,arena (default: tutti)",
     )
+    p.add_argument(
+        "--source",
+        choices=("memory", "log"),
+        default="memory",
+        help=(
+            "Sorgente delle quantita' possedute: 'memory' legge dalla RAM di "
+            "Arena in esecuzione (default, richiede sudo su Mac); 'log' usa il "
+            "Player.log (funziona solo su vecchie build che lo scrivono)."
+        ),
+    )
+    p.add_argument(
+        "--anchor",
+        action="append",
+        default=[],
+        metavar="NOME:QTA",
+        help=(
+            "Carta posseduta con quantita' esatta, usata per il memory scan. "
+            "Ripetibile (min 3). Es: --anchor 'Lightning Bolt:4'"
+        ),
+    )
+    p.add_argument(
+        "--anchors-file",
+        help="File JSON con lista di [nome, quantita'] per le anchor.",
+    )
+    p.add_argument(
+        "--scan-range",
+        type=int,
+        default=8,
+        metavar="MB",
+        help="Finestra di memoria letta attorno a ogni hit (default 8 MB).",
+    )
+    p.add_argument(
+        "--max-gap",
+        type=int,
+        default=16,
+        metavar="N",
+        help=(
+            "Slot non validi tollerati dentro il blocco collezione (default 16). "
+            "Valori bassi restringono il blocco alla fine reale, riducendo il "
+            "rumore dalla memoria adiacente."
+        ),
+    )
+    p.add_argument(
+        "--keep-impossible",
+        action="store_true",
+        help=(
+            "Non scartare le carte non-base con quantita' >4 (impossibili in una "
+            "collezione reale: di norma sono rumore del memory scan)."
+        ),
+    )
     return p.parse_args(argv)
+
+
+# Terre base: le uniche carte che si possono possedere in piu' di 4 copie.
+_BASIC_RARITIES = {"Basic"}
+# Massimo copie possedibili per una carta non-base.
+_MAX_NONBASIC_QTY = 4
+
+
+def clean_memory_collection(collection, index):
+    """Rimuove le quantita' impossibili (non-base con qta>4), tipiche del rumore.
+
+    Ritorna (collezione_pulita, scartate) dove `scartate` e' la lista di
+    (grp, name, qty) rimosse, per trasparenza.
+    """
+    clean = {}
+    dropped = []
+    for grp, qty in collection.items():
+        meta = index.get(grp)
+        rarity = meta["rarity"] if meta else ""
+        if qty > _MAX_NONBASIC_QTY and rarity not in _BASIC_RARITIES:
+            dropped.append((grp, meta["name"] if meta else f"({grp})", qty))
+            continue
+        clean[grp] = qty
+    return clean, dropped
+
+
+def _parse_anchor_arg(raw):
+    """Interpreta 'Nome carta:QTA' -> (nome, qta). Il nome puo' contenere ':'."""
+    name, sep, qty = raw.rpartition(":")
+    if not sep or not name.strip():
+        raise ExporterError(
+            f"Anchor non valida: {raw!r}. Formato atteso 'Nome carta:QUANTITA'."
+        )
+    try:
+        return name.strip(), int(qty.strip())
+    except ValueError:
+        raise ExporterError(f"Quantita' non numerica nell'anchor: {raw!r}")
+
+
+def _collect_anchor_pairs(args):
+    """Raccoglie le coppie (nome, qta) da --anchor e --anchors-file."""
+    pairs = [_parse_anchor_arg(a) for a in args.anchor]
+    if args.anchors_file:
+        if not os.path.isfile(args.anchors_file):
+            raise ExporterError(f"File anchor non trovato: {args.anchors_file}")
+        try:
+            with open(args.anchors_file, "r", encoding="utf-8") as fh:
+                data = json.load(fh)
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ExporterError(f"File anchor illeggibile: {exc}")
+        for item in data:
+            if not isinstance(item, (list, tuple)) or len(item) < 2:
+                raise ExporterError(f"Voce anchor malformata: {item!r}")
+            pairs.append((str(item[0]).strip(), int(item[1])))
+    return pairs
+
+
+def _prompt_anchors(name_index):
+    """Chiede interattivamente almeno 3 carte possedute con quantita' esatta."""
+    print(
+        "\nInserisci almeno 3 carte che possiedi, con quantita' ESATTA "
+        "(meglio rare/mythic).\nNome vuoto per terminare (min 3)."
+    )
+    anchors = []
+    while len(anchors) < 10:
+        name = input(f"Carta #{len(anchors) + 1} nome: ").strip()
+        if not name:
+            if len(anchors) >= 3:
+                break
+            print("  Servono almeno 3 anchor.")
+            continue
+        try:
+            qty = int(input(f"  Quantita' di '{name}': ").strip())
+        except ValueError:
+            print("  Quantita' non valida.")
+            continue
+        try:
+            anchors.append(mtga_memory.resolve_anchor(name, qty, name_index))
+        except mtga_memory.MemoryScanError as exc:
+            print(f"  {exc}")
+    return anchors
+
+
+def collect_collection_from_memory(args, index):
+    """Costruisce le anchor e ricava la collezione dalla memoria di Arena."""
+    name_index = mtga_memory.build_name_index(index)
+    pairs = _collect_anchor_pairs(args)
+    anchors = [mtga_memory.resolve_anchor(n, q, name_index) for n, q in pairs]
+    if len(anchors) < 3:
+        if sys.stdin.isatty():
+            anchors = _prompt_anchors(name_index)
+        else:
+            raise ExporterError(
+                "Servono almeno 3 anchor per il memory scan. Passale con "
+                "--anchor 'Nome:QTA' (ripetibile) o --anchors-file."
+            )
+    cfg = mtga_memory.ScanConfig(
+        scan_range_mb=max(1, args.scan_range),
+        max_gap=max(1, args.max_gap),
+    )
+    try:
+        collection = mtga_memory.scan_collection(
+            anchors, set(index.keys()), cfg, log=lambda m: print(f"  {m}")
+        )
+    except mtga_memory.MemoryScanError as exc:
+        raise ExporterError(str(exc))
+    return collection
 
 
 def main(argv=None):
@@ -410,16 +569,29 @@ def main(argv=None):
 
     try:
         db_path = find_card_database(args.db)
-        log_paths = resolve_log_paths(args.log)
-
         print("Sorgenti:")
         print(f"  DB carte : {db_path}")
-        print(f"  Log      : {', '.join(log_paths)}")
-
-        collection, log_used = parse_collection(log_paths)
-        print(f"Collezione letta da: {log_used}")
 
         index = load_card_index(db_path, args.lang)
+
+        if args.source == "log":
+            log_paths = resolve_log_paths(args.log)
+            print(f"  Log      : {', '.join(log_paths)}")
+            collection, source_used = parse_collection(log_paths)
+            print(f"Collezione letta da: {source_used}")
+        else:
+            print("  Collezione: memoria del processo MTGA (memory scan)")
+            collection = collect_collection_from_memory(args, index)
+            source_used = "memory"
+            if not args.keep_impossible:
+                collection, dropped = clean_memory_collection(collection, index)
+                if dropped:
+                    print(
+                        f"  Scartate {len(dropped)} carte con quantita' impossibile "
+                        f"(non-base, >{_MAX_NONBASIC_QTY} copie): probabile rumore. "
+                        "Usa --keep-impossible per mantenerle."
+                    )
+
         rows = build_rows(collection, index)
     except ExporterError as exc:
         print("\n" + str(exc), file=sys.stderr)
@@ -433,7 +605,7 @@ def main(argv=None):
 
     meta = {
         "exported_at": _dt.datetime.now().isoformat(timespec="seconds"),
-        "source_log": log_used,
+        "source": source_used,
         "source_db": db_path,
         "language": args.lang,
         "unique_cards": unique_cards,

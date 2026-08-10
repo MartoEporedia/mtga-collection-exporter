@@ -29,7 +29,7 @@ body:
     attributes:
       label: Vincoli del progetto
       options:
-        - label: La proposta è compatibile con "solo libreria standard di Python" (nessuna dipendenza).
+        - label: La proposta usa solo la libreria standard di Python su macOS (eccezione ammessa: pymem, solo per il memory scan su Windows).
           required: false
-        - label: La proposta mantiene l'accesso in sola lettura ai file di gioco.
+        - label: La proposta mantiene l'accesso in sola lettura a memoria e file di gioco.
           required: false

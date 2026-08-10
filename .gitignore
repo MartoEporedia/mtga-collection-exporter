@@ -9,6 +9,14 @@ venv/
 collection.csv
 collection.json
 collection_arena.txt
+out/
+out_g*/
+
+# Dati personali / configurazione locale
+anchors.json
+last_anchors.json
+.python-version
+.serena/
 
 # OS
 .DS_Store
