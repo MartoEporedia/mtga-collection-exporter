@@ -1,0 +1,10 @@
+# MTGA Collection Exporter — dipendenze.
+#
+# Su macOS/Linux il tool NON richiede dipendenze: usa solo la libreria standard
+# di Python 3. Questo file esiste per la sola modalita' memory scan su Windows.
+#
+# Il marker di piattaforma fa si' che:
+#   pip install -r requirements.txt
+# installi pymem SOLO su Windows, e non faccia nulla su macOS/Linux.
+
+pymem; sys_platform == "win32"

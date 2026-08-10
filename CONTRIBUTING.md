@@ -3,9 +3,10 @@
 Grazie per l'interesse! Questo è un piccolo progetto della community e ogni contributo è
 benvenuto: segnalazioni di bug, idee, miglioramenti alla documentazione o codice.
 
-Il progetto ha una sola regola di fondo: **zero dipendenze esterne** (solo la libreria
-standard di Python 3) e **accesso in sola lettura** ai file di gioco. Mantieni queste due
-proprietà in ogni contributo.
+Il progetto ha una regola di fondo: **niente dipendenze su macOS** (solo la libreria standard
+di Python 3; l'unica eccezione è `pymem`, richiesto solo per il memory scan su Windows) e
+**accesso in sola lettura** a memoria e file di gioco. Mantieni queste proprietà in ogni
+contributo.
 
 ---
 
@@ -31,9 +32,9 @@ Apri una **[Issue](https://github.com/MartoEporedia/mtga-collection-exporter/iss
 - **Comando eseguito** e output completo (allega l'errore).
 - Cosa ti aspettavi e cosa è successo invece.
 
-> ⚠️ **Non allegare mai il tuo `Player.log` per intero**: può contenere informazioni personali.
-> Se serve mostrare il formato, incolla **solo** una riga `PlayerInventory.GetPlayerCardsV3`
-> anonimizzata (puoi sostituire le quantità con valori fittizi).
+> ⚠️ **Non allegare dati personali**: né il `Player.log` completo né i file `collection.*` o
+> `anchors.json` integrali (contengono la tua collezione). Per mostrare un formato, incolla solo
+> poche righe di esempio, con id/quantità fittizi.
 
 Prima di aprire una nuova issue, controlla se ne esiste già una simile.
 
@@ -48,7 +49,10 @@ export, filtri (per set/rarità).
 
 ## Preparare l'ambiente
 
-Non serve installare nulla oltre a **Python 3.8+**.
+Per eseguire i **test** non serve installare nulla oltre a **Python 3.8+** (e non serve Arena:
+i test sono autosufficienti). Per provare il **memory scan** dal vivo serve Arena in esecuzione
+e i permessi di lettura memoria (`sudo` su macOS; `pip install -r requirements.txt` e terminale
+admin su Windows).
 
 ```bash
 # 1. Fai il fork del repo su GitHub, poi clona il TUO fork
@@ -62,9 +66,10 @@ git remote add upstream https://github.com/MartoEporedia/mtga-collection-exporte
 git checkout -b fix/descrizione-breve
 ```
 
-Per lavorare ti basta avere MTG Arena installato con i **Detailed Logs** attivi (vedi il
-[README](README.md#prerequisito-abilitare-i-detailed-logs)), oppure un `Player.log` e un
-`Raw_CardDatabase_*.mtga` di esempio da passare con `--log` / `--db`.
+Prerequisiti d'uso completi (sudo, anchor card) nel
+[README](README.md#prerequisiti-sudo-e-anchor-card). Per lavorare sul parser legacy basta un
+`Player.log` e un `Raw_CardDatabase_*.mtga` di esempio da passare con `--source log --log` /
+`--db`.
 
 ## Workflow per una Pull Request
 
@@ -91,7 +96,8 @@ git rebase upstream/main
 
 ## Stile del codice
 
-- **Python standard library soltanto** — nessuna dipendenza esterna, niente `pip install`.
+- **Python standard library** — nessuna dipendenza su macOS. L'unica eccezione ammessa è
+  `pymem`, e solo per il memory scan su Windows (import ritardato, così il resto gira senza).
 - Segui **[PEP 8](https://peps.python.org/pep-0008/)**. Se hai `black`/`flake8` installati,
   usali pure, ma non sono obbligatori né inclusi nel progetto.
 - Nomi di funzioni e variabili **descrittivi**; mantieni lo stile del codice esistente.
@@ -99,8 +105,8 @@ git rebase upstream/main
   JSON o la gestione delle localizzazioni).
 - Gli errori attesi si segnalano sollevando `ExporterError`, così l'utente vede un messaggio
   pulito senza traceback.
-- Preserva il comportamento **sola lettura** sul database (`mode=ro`): non scrivere mai sui
-  file di gioco.
+- Preserva il comportamento **sola lettura**: database aperto con `mode=ro` e memoria letta
+  senza mai scrivere sul processo o sui file di gioco.
 
 ## Messaggi di commit
 
@@ -109,8 +115,8 @@ Usa messaggi brevi e in imperativo, preferibilmente in stile
 
 ```
 feat: aggiungi export in formato .dek per MTGO
-fix: gestisci payload GetPlayerCardsV3 su una sola riga
-docs: chiarisci i percorsi su Windows con Steam
+fix: scarta le quantità impossibili dal memory scan
+docs: chiarisci i prerequisiti sudo e anchor
 ```
 
 ## Testare le modifiche
@@ -127,8 +133,10 @@ python3 -m unittest discover -s tests -v
 ```
 
 I test in `tests/test_export.py` costruiscono un database SQLite minimo e un `Player.log`
-sintetico, quindi non serve avere Arena installato per eseguirli. La stessa suite gira in
-automatico su ogni push e PR tramite GitHub Actions (vedi `.github/workflows/ci.yml`).
+sintetico, e verificano la logica del memory scan (estrazione blocchi, scoring, validazione,
+pulizia) con buffer di byte simulati — quindi **non serve Arena** né `sudo` per eseguirli. La
+stessa suite gira in automatico su ogni push e PR tramite GitHub Actions
+(vedi `.github/workflows/ci.yml`).
 
 Se aggiungi una funzionalità, **aggiungi anche un test** che la copra e includi nella
 descrizione della PR come l'hai verificata.
