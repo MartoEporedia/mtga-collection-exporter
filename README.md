@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MartoEporedia/mtga-collection-exporter/actions/workflows/ci.yml/badge.svg)](https://github.com/MartoEporedia/mtga-collection-exporter/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 
 Esporta la tua collezione di **Magic: The Gathering Arena** in **CSV**, **JSON** e **testo
 importabile** (Moxfield / MTGGoldfish / Arena), leggendo le quantità possedute **dalla memoria
